@@ -4,6 +4,8 @@ A local HTML/CSS/JS project runner that works entirely in-browser — select a p
 
 Built by **Tukaram Hankare** — Farmer, Coder & Web Developer, Solapur, Maharashtra, India.
 
+**Live demo:** [tukaramhankare.github.io/Local-Project-Emulator](https://tukaramhankare.github.io/Local-Project-Emulator/)
+
 ## How it works
 
 This app reads your selected files into memory, finds the entry `.html` file, and rewrites every relative reference it contains (`<link href>`, `<script src>`, `<img src>`, `srcset`, inline `<style>`, and CSS `url()`/`@import`, including nested stylesheets) to point at in-memory Blob URLs built from your actual files. The rewritten HTML is loaded into a sandboxed `<iframe>`.
