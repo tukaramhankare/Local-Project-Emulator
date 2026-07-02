@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Local Project Emulator</title>
+<meta name="description" content="Offline emulator for running local HTML/CSS/JS project folders — set up once, run anywhere.">
+<meta name="theme-color" content="#1b1815">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b1815'/%3E%3Cpath d='M30 35 L15 50 L30 65 M70 35 L85 50 L70 65 M58 28 L42 72' stroke='%23D97757' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b1815'/%3E%3Cpath d='M30 35 L15 50 L30 65 M70 35 L85 50 L70 65 M58 28 L42 72' stroke='%23D97757' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="crt-noise" aria-hidden="true"></div>
+
+<header class="topbar" id="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+    <div class="brand-text">
+      <strong>Local Project Emulator</strong>
+      <span class="brand-sub">offline &middot; one-time setup</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <span class="tier-badge" id="tierBadge" title="Detected browser capability">detecting&hellip;</span>
+    <button class="icon-btn" id="fullscreenBtn" title="Fullscreen" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm16 0h-2v4h-4v2h6v-6z"/></svg>
+    </button>
+    <button class="icon-btn" id="reloadBtn" title="Reload project" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12 5V2L7 7l5 5V8a5 5 0 1 1-5 5H5a7 7 0 1 0 7-8z"/></svg>
+    </button>
+    <button class="icon-btn" id="switchBtn" title="Switch project" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M9 3 5 7l4 4V8h6a4 4 0 0 1 4 4h2a6 6 0 0 0-6-6H9V3zm6 18 4-4-4-4v3H9a4 4 0 0 1-4-4H3a6 6 0 0 0 6 6h6v3z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="setupScreen" class="setup-screen">
+  <div class="setup-inner">
+
+    <div class="console" id="console" aria-live="polite">
+      <div class="console-head">
+        <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+        <span class="console-title">emulator.log</span>
+      </div>
+      <div class="console-body" id="consoleBody">
+        <p class="console-line">&gt; waiting for project folder&hellip;</p>
+      </div>
+    </div>
+
+    <div class="panel" id="panelIdle">
+      <h1>Run any local HTML project, fully offline.</h1>
+      <p class="lede">Point this at a folder containing an <code>.html</code> file and its <code>.css</code> / <code>.js</code> — it runs as a self-contained emulator. Set up once per device; every visit after that just resumes.</p>
+
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Select or drop your project folder">
+        <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M4 4h6l2 2h8v12H4V4z"/></svg>
+        <span class="dz-primary">Drop your project folder here</span>
+        <span class="dz-secondary">or choose it manually below</span>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="pickFolderBtn">Select Project Folder</button>
+        <button class="btn btn-ghost" id="pickFilesBtn" title="Fallback for browsers without folder-drag support">Select Files Instead</button>
+      </div>
+      <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+      <input type="file" id="filesInput" multiple hidden>
+
+      <p class="fineprint" id="capNote"></p>
+    </div>
+
+    <div class="panel hidden" id="panelResume">
+      <h1>Welcome back.</h1>
+      <p class="lede">A project is already set up on this device:</p>
+      <div class="resume-card">
+        <span class="resume-icon" aria-hidden="true">&#9654;</span>
+        <div>
+          <strong id="resumeName">project</strong>
+          <span id="resumeMeta" class="resume-meta"></span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="resumeBtn">Resume Project</button>
+        <button class="btn btn-ghost" id="newProjectBtn">Load a Different Folder</button>
+      </div>
+    </div>
+
+    <div class="panel hidden" id="panelLoading">
+      <h1>Setting up your project&hellip;</h1>
+      <p class="lede" id="loadingLabel">Reading files</p>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="fineprint" id="progressCount">0 files</p>
+    </div>
+
+    <div class="panel hidden" id="panelError">
+      <h1>Something needs your attention</h1>
+      <p class="lede" id="errorMessage">Unknown error.</p>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="errorRetryBtn">Try Again</button>
+      </div>
+    </div>
+
+    <button class="danger-link" id="clearDataBtn">Clear all stored project data on this device</button>
+  </div>
+</main>
+
+<div id="viewerScreen" class="viewer-screen hidden">
+  <iframe id="viewerFrame" title="Running project" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-same-origin allow-pointer-lock allow-downloads"></iframe>
+</div>
+
+<footer class="page-footer">
+  <span>Built by Tukaram Hankare &mdash; Farmer, Coder &amp; Web Developer, Solapur, Maharashtra, India</span>
+  <span class="dot-sep">&middot;</span>
+  <span>Licensed under Apache License 2.0</span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

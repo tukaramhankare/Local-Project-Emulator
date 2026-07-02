@@ -1,0 +1,19 @@
+{
+  "name": "Local Project Emulator",
+  "short_name": "Emulator",
+  "description": "Offline emulator for running local HTML/CSS/JS project folders.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161310",
+  "theme_color": "#1b1815",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231b1815'/%3E%3Cpath d='M30 35 L15 50 L30 65 M70 35 L85 50 L70 65 M58 28 L42 72' stroke='%23D97757' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
